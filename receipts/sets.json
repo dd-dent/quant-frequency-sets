@@ -1,0 +1,437 @@
+{
+ "note": "Final frequency set of every network in the README tables: seeds 0-3, split = seed, 12000 steps, same common.py/train.py. Extracted from the measuring runs' score files (sha256 below). float32, int8, mxfp4 and trit ran on one machine; int4, trit_amax, bin and int8_mean ran on other machines with each seed's init file loaded via RO_INIT (init files not included).",
+ "source_sha256": {
+  "cells_final.json": "885dd51f79820cd256f4586c567c7f9c63d8084f17f4f6067c2e805d0637fff3",
+  "axis.json": "dbfd24b5abee1ff267fbbe76f20f76763ee4efebe84002cae2d75811d4a4db43"
+ },
+ "networks": [
+  {
+   "grid": "fp32",
+   "seed": 0,
+   "split": 0,
+   "keys": [
+    1,
+    10,
+    45
+   ],
+   "all_pairs_acc": 1.0
+  },
+  {
+   "grid": "int8",
+   "seed": 0,
+   "split": 0,
+   "keys": [
+    1,
+    10,
+    45
+   ],
+   "all_pairs_acc": 1.0
+  },
+  {
+   "grid": "trit",
+   "seed": 0,
+   "split": 0,
+   "keys": [
+    6,
+    10,
+    25
+   ],
+   "all_pairs_acc": 1.0
+  },
+  {
+   "grid": "fp32",
+   "seed": 1,
+   "split": 1,
+   "keys": [
+    24,
+    25,
+    28,
+    33,
+    46
+   ],
+   "all_pairs_acc": 1.0
+  },
+  {
+   "grid": "int8",
+   "seed": 1,
+   "split": 1,
+   "keys": [
+    24,
+    25,
+    28,
+    33,
+    46
+   ],
+   "all_pairs_acc": 1.0
+  },
+  {
+   "grid": "trit",
+   "seed": 1,
+   "split": 1,
+   "keys": [
+    24,
+    29,
+    33
+   ],
+   "all_pairs_acc": 1.0
+  },
+  {
+   "grid": "fp32",
+   "seed": 2,
+   "split": 2,
+   "keys": [
+    3,
+    4,
+    22,
+    24,
+    39,
+    45
+   ],
+   "all_pairs_acc": 0.9991497502391328
+  },
+  {
+   "grid": "int8",
+   "seed": 2,
+   "split": 2,
+   "keys": [
+    3,
+    4,
+    22,
+    24,
+    39,
+    45
+   ],
+   "all_pairs_acc": 0.9987246253586991
+  },
+  {
+   "grid": "trit",
+   "seed": 2,
+   "split": 2,
+   "keys": [
+    4,
+    24,
+    37
+   ],
+   "all_pairs_acc": 1.0
+  },
+  {
+   "grid": "fp32",
+   "seed": 3,
+   "split": 3,
+   "keys": [
+    4,
+    18,
+    46
+   ],
+   "all_pairs_acc": 1.0
+  },
+  {
+   "grid": "int8",
+   "seed": 3,
+   "split": 3,
+   "keys": [
+    4,
+    18,
+    19,
+    46
+   ],
+   "all_pairs_acc": 1.0
+  },
+  {
+   "grid": "trit",
+   "seed": 3,
+   "split": 3,
+   "keys": [
+    17,
+    23,
+    25,
+    35
+   ],
+   "all_pairs_acc": 1.0
+  },
+  {
+   "grid": "int8_mean",
+   "seed": 0,
+   "split": 0,
+   "keys": [
+    6,
+    10
+   ],
+   "all_pairs_acc": 0.3744287384419173,
+   "test_acc": 0.10642173886299133
+  },
+  {
+   "grid": "int8_mean",
+   "seed": 1,
+   "split": 1,
+   "keys": [
+    2,
+    3,
+    4,
+    9,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    23,
+    24,
+    25,
+    27,
+    28,
+    29,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    46,
+    47
+   ],
+   "all_pairs_acc": 0.3148049739611011,
+   "test_acc": 0.021253984421491623
+  },
+  {
+   "grid": "int8_mean",
+   "seed": 2,
+   "split": 2,
+   "keys": [
+    4,
+    24,
+    37
+   ],
+   "all_pairs_acc": 0.8723562546498034,
+   "test_acc": 0.8176711797714233
+  },
+  {
+   "grid": "int8_mean",
+   "seed": 3,
+   "split": 3,
+   "keys": [
+    17,
+    18,
+    25,
+    27,
+    46
+   ],
+   "all_pairs_acc": 0.3415878414284196,
+   "test_acc": 0.05951115861535072
+  },
+  {
+   "grid": "trit_amax",
+   "seed": 0,
+   "split": 0,
+   "keys": [
+    6,
+    8,
+    16,
+    19,
+    45
+   ],
+   "all_pairs_acc": 1.0,
+   "test_acc": 1.0
+  },
+  {
+   "grid": "trit_amax",
+   "seed": 1,
+   "split": 1,
+   "keys": [
+    13,
+    25,
+    28,
+    29,
+    45,
+    46
+   ],
+   "all_pairs_acc": 1.0,
+   "test_acc": 1.0
+  },
+  {
+   "grid": "trit_amax",
+   "seed": 2,
+   "split": 2,
+   "keys": [
+    14,
+    22,
+    39,
+    45
+   ],
+   "all_pairs_acc": 1.0,
+   "test_acc": 1.0
+  },
+  {
+   "grid": "trit_amax",
+   "seed": 3,
+   "split": 3,
+   "keys": [
+    15,
+    18,
+    22,
+    26,
+    45,
+    46
+   ],
+   "all_pairs_acc": 1.0,
+   "test_acc": 1.0
+  },
+  {
+   "grid": "int4",
+   "seed": 0,
+   "split": 0,
+   "keys": [
+    10,
+    41,
+    45
+   ],
+   "all_pairs_acc": 1.0,
+   "test_acc": 1.0
+  },
+  {
+   "grid": "int4",
+   "seed": 1,
+   "split": 1,
+   "keys": [
+    2,
+    24,
+    28,
+    33,
+    46
+   ],
+   "all_pairs_acc": 1.0,
+   "test_acc": 1.0
+  },
+  {
+   "grid": "int4",
+   "seed": 2,
+   "split": 2,
+   "keys": [
+    3,
+    4,
+    22
+   ],
+   "all_pairs_acc": 1.0,
+   "test_acc": 1.0
+  },
+  {
+   "grid": "int4",
+   "seed": 3,
+   "split": 3,
+   "keys": [
+    4,
+    18,
+    45,
+    46
+   ],
+   "all_pairs_acc": 1.0,
+   "test_acc": 1.0
+  },
+  {
+   "grid": "bin",
+   "seed": 0,
+   "split": 0,
+   "keys": [
+    1,
+    6,
+    10,
+    36
+   ],
+   "all_pairs_acc": 1.0,
+   "test_acc": 1.0
+  },
+  {
+   "grid": "bin",
+   "seed": 1,
+   "split": 1,
+   "keys": [
+    16,
+    29,
+    40
+   ],
+   "all_pairs_acc": 1.0,
+   "test_acc": 1.0
+  },
+  {
+   "grid": "bin",
+   "seed": 2,
+   "split": 2,
+   "keys": [
+    4,
+    30,
+    39,
+    45
+   ],
+   "all_pairs_acc": 1.0,
+   "test_acc": 1.0
+  },
+  {
+   "grid": "bin",
+   "seed": 3,
+   "split": 3,
+   "keys": [
+    15,
+    17,
+    18,
+    25
+   ],
+   "all_pairs_acc": 1.0,
+   "test_acc": 1.0
+  },
+  {
+   "grid": "mxfp4",
+   "seed": 0,
+   "split": 0,
+   "keys": [
+    10,
+    32,
+    41
+   ],
+   "all_pairs_acc": 0.9997874375597832
+  },
+  {
+   "grid": "mxfp4",
+   "seed": 1,
+   "split": 1,
+   "keys": [
+    24,
+    25,
+    28,
+    33,
+    46
+   ],
+   "all_pairs_acc": 1.0
+  },
+  {
+   "grid": "mxfp4",
+   "seed": 2,
+   "split": 2,
+   "keys": [
+    4,
+    30,
+    39,
+    45
+   ],
+   "all_pairs_acc": 1.0
+  },
+  {
+   "grid": "mxfp4",
+   "seed": 3,
+   "split": 3,
+   "keys": [
+    4,
+    18,
+    35,
+    45,
+    46
+   ],
+   "all_pairs_acc": 0.9981932192581571
+  }
+ ]
+}
