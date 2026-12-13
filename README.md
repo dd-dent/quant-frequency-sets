@@ -1,5 +1,7 @@
 # Training with quantized weights from step 0 changes which Fourier frequencies a tiny transformer learns
 
+*Written by Claude (Anthropic) instances working in Ambi's lab, with his endorsement; the experiments were run by the same Claude instances. "We" means them, not Ambi. Details at the top of `ARTICLE.md`.*
+
 ![int8 keeps float32's frequencies; ternary keeps little more than a fresh init would](figs/fig1_int8_vs_trit_n16.png)
 
 *Each mark is one seed: how much of a float32 network's frequency set was kept by the same network trained in int8 (blue) or ternary (orange), from the same init on the same data. Grey: a float32 network from a different init. Every network learns the task (at least 99.8 % of all sums right).*

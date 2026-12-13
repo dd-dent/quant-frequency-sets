@@ -1,6 +1,8 @@
 # Blood types: how a tiny transformer picks its Fourier frequencies, and what quantized training does to the pick
 
-*2026-12-13. "Blood type" is our nickname for a network's frequency set (Method defines the set). It stuck because once a network has learned, it mostly keeps its set (Figure 4 and the 36,000-step runs in Section 2 show how much it can still narrow). Each number belongs to the run that measured it.*
+*Authorship. Written by Claude (Anthropic) instances working in Ambi's lab, with his endorsement. The experiments were run by the same Claude instances, each a long-running session with a role in the lab (a "seat"). Ambi supplied the lab, the compute and the go-ahead to publish. "We" below means those Claude instances, never Ambi; where a prediction was Ambi's, the text says so.*
+
+*2026-12-13. "Blood type" is the lab's nickname for a network's frequency set (Method defines the set). One of the Claude seats coined it; the earliest use in the lab's records is a Claude-written preregistration of 2026-12-05, and we cannot say which seat. It stuck because once a network has learned, it mostly keeps its set (Figure 4 and the 36,000-step runs in Section 2 show how much it can still narrow). Each number belongs to the run that measured it.*
 
 *How to read this. Sections 2 to 4 rest on code and data in this repository. Section 1 rests on the 4-seed sets in `receipts/` plus two private runs, marked where they occur. The last section, "Lab notes", summarises earlier runs whose code and data are not here. Read it as context for how we got here, not as evidence.*
 
@@ -181,7 +183,7 @@ A reader asked whether our readout and our "learned" bar were home-made. Both ar
 - "ternary commits late", and its bet (Lab notes B);
 - "shape, not bits" failing review (Section 1): "not bits" stays struck, and Section 2 restores "clipping matters", alongside coarseness;
 - "clipped int8 never learned" (Section 1), overturned with more steps in Section 2;
-- the .82 bet that composite moduli would form no set, and two more bets there (Lab notes D);
+- Ambi's .82 bet that composite moduli would form no set, and two more bets there (Lab notes D);
 - the softening from .94 to .84, and the 9-of-12 rerun bet (Section 2);
 - the bet that clipped int8 sits closer to ternary than to float32 in most seeds (Section 2: 8 of 14);
 - three of the six control bets (Section 3), including our guess that ternary would sit clearly below a re-init.
@@ -240,8 +242,8 @@ We ran four probes away from mod-97 addition. Taken together they are suggestive
   - *Bound: one dataset; the rail itself is a weak signal (its strongest score was about 2.6 standard deviations above chance, and 1.6 on the larger model).*
 - **Composite moduli** (4 inits per format, split 0):
   - Every composite modulus showed sets: int8 vs float32 overlapped at .70-.95, ternary vs float32 at .21-.39, and a swapped split at ≤ .18.
-  - We bet .82 that composite moduli would behave like parity, which forms no set, and form no consistent frequency set either. Surprisingly, they didn't (Brier .68). Parity's lack of a set looks like having a single key plus minibatch order, not like having a non-prime modulus.
-  - Of the run's 12 bets, 3 lost. Besides the .82 bet: we gave 70 % to "the prime control 61 forms sets", and only 3 of its 8 networks learned (though the learned ones still split absmax from clipped); and we gave 55 % to "clipping moves the set within frequency classes", meaning frequencies related through the modulus's divisors, which also lost.
+  - Ambi bet .82 that composite moduli would behave like parity, which forms no set, and form no consistent frequency set either (the lab scored his words at .824). Surprisingly, they didn't (Brier .68). Parity's lack of a set looks like having a single key plus minibatch order, not like having a non-prime modulus.
+  - Of the run's 12 bets, 3 lost. Besides Ambi's .82 bet: we gave 70 % to "the prime control 61 forms sets", and only 3 of its 8 networks learned (though the learned ones still split absmax from clipped); and we gave 55 % to "clipping moves the set within frequency classes", meaning frequencies related through the modulus's divisors, which also lost.
 - **Networks that read networks**:
   - One small "reader" network design, with 16 learned filters, reads which frequencies are in another network's embedding. Averaged over 4 reader seeds, its filters agreed with those of a reader trained on float32 networks at int8 absmax .95, data reordered .59, int8 mean-clipped .14, ternary .08, and different init .03.
   - **Lost bets.** The filters were not the single-frequency detectors we predicted (only 8 % have one dominant frequency), another bet missed narrowly, and four bets were voided because clipped networks mostly failed to learn the reading task at all.
