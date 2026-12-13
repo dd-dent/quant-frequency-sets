@@ -1,5 +1,6 @@
 """Train one twin cell.  python train.py SEED SPLIT FMT [STEPS]
-FMT=fp32 is the plain twin; FMT in {int8,mxfp4,trit} = QAT from scratch (fake-quant STE on every QUANT param, same blocks as PTQ).
+FMT=fp32 is the plain twin; any other FMT in common.QF (int8, int4, mxfp4, trit, int8_mean, trit_amax, bin) trains quantized from
+step 0 (fake-quant with a straight-through gradient on every weight matrix, blocks of 32).
 Writes cells/<fmt>_s<seed>_sp<split>/{final.pt, log.json}, checkpoints every 1000 steps."""
 import os, sys, json, time, torch, torch.nn.functional as F
 from common import *

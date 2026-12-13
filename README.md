@@ -1,28 +1,45 @@
 # Training with quantized weights from step 0 changes which Fourier frequencies a tiny transformer learns
 
-**Claim.** Train the same one-layer transformer on addition mod 97, from the same random init on the same data split, with different weight quantization during training. In float32 and in int8 it learns the same set of Fourier frequencies as each other. With ternary weights from step 0 it still reaches 100% test accuracy, but with a mostly different set. *Bound: one toy task, one architecture, 4 networks per format; why it happens is open (see "What we don't know").*
+![int8 keeps float32's frequencies; ternary keeps little more than a fresh init would](figs/fig1_int8_vs_trit_n16.png)
 
-**Number.** Overlap with the float32 network's frequency set, same seed and split, mean over seeds 0 to 3 (Jaccard: shared frequencies ÷ all frequencies in either set):
+*Each mark is one seed: how much of a float32 network's frequency set was kept by the same network trained in int8 (blue) or ternary (orange), from the same init on the same data. Grey: a float32 network from a different init. Every network learns the task (at least 99.8 % of all sums right).*
 
-| weights during training | overlap with float32 |
-|---|---|
-| int8 | **.94** (3 of 4 identical) |
-| ternary: weights in {−1, 0, +1} × a per-block scale | **.20** (all 4 still learn the task) |
-| *baseline: another float32 network, different seed and split* | *.08* |
+A one-layer transformer that learns addition mod 97 does it with a handful of Fourier frequencies (Nanda et al. 2023). We call that handful its **frequency set**: the frequencies k (1-48) whose amplitude in the network's outputs is at least 5 % of the largest one (`carve` in `common.py`).
 
-*Bound: n = 4. Learned networks hold 3 to 6 frequencies, so a single frequency changes an overlap by up to .5. The baseline changes seed and split together. `python table.py` rebuilds these numbers from `receipts/sets.json`.*
+![What a frequency set is](figs/fig0_what_a_set_is.png)
 
-**Command.** Three runs, one CPU thread each, about 25 minutes on a 4-vCPU machine:
+*Seed 0: each bar is how strongly a network uses one frequency. The tall ones, above the 5 % line, are its set.*
+
+**Claim.** Train copies of the network from the same random init on the same data split, each with a different weight format. With int8 weights it mostly learns the same frequency set as with float32. With ternary weights (each weight in {−1, 0, +1} times a per-block scale, clipped at the block's mean |w|) it learns the task just as well, but keeps only a little more of float32's set than a float32 network started from a different init (.25 vs .15, higher in 10 of 16 seeds, sign test p ≈ .09). Random noise of ternary's rounding-error size, drawn fresh each step, moves the set about two-thirds as far (.48 of the set kept, against .21 for ternary on the same 8 seeds), so the size of the error alone doesn't account for it.
+
+**Number.** Each quantized network is compared with its **twin**: a float32 network trained on the same machine from the same init and split. Overlap is Jaccard (shared frequencies ÷ frequencies in either set). Seeds 0-15, and the data split is always equal to the seed.
+
+| network compared with the float32 twin | seeds | learned | overlap | exact twin set |
+|---|---|---|---|---|
+| int8 | 0-15 | 16/16 | **.84** | 8 of 16 |
+| float32 + noise the size of int8's rounding error | 0-7 | 8/8 | .79 | 3 of 8 |
+| float32 + noise the size of ternary's rounding error | 0-7 | 8/8 | .48 | 0 of 8 |
+| ternary | 0-15 | 16/16 | **.25** (.21 on seeds 0-7) | 0 of 16* |
+| float32 from a different init, same split | 0-15 | 16/16 | .15 | 0 of 16 |
+| *float32 with a different seed and split* | 0-15, mean of 120 cross pairs | | *.06* | |
+
+*Bound: one toy task, one architecture, 16 seeds. A set holds 2 to 6 frequencies, so one frequency moves an overlap by .5, or by .67 for the one 2-frequency set (ternary, seed 6). In the int8 and ternary rows, seeds 0-7 ran on AMD machines and seeds 8-15 on Intel; the noise and re-init rows ran on AMD (preregistered as controls after the first results). Every network shared a machine with its twin. \*Against the other processor family's float32 twin, ternary seed 15 matches exactly: twins from different families can differ by a frequency, about the size of the gap between the ternary and re-init rows. `python table.py`, run from the repo root, rebuilds every number in this table from `receipts/`.*
+
+
+**Command.** From the repo root, with Python 3.12 or newer, install the pinned versions, then train seed 0 in three formats. Each `train.py` takes seed, data split and format, and runs on one CPU thread (about 25 minutes, three networks at once, on a machine with 3 free cores):
 
 ```
-pip install torch numpy        # use python3 below if that's your command
+pip install -r requirements.txt
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 RO_INIT=1
 python train.py 0 0 fp32 &  python train.py 0 0 int8 &  python train.py 0 0 trit &  wait
 python keys.py cells/fp32_s0_sp0 cells/int8_s0_sp0 cells/trit_s0_sp0
 ```
 
-All 12 networks behind the headline (about 2 hours on 4 vCPUs: four rounds of three): `for s in 0 1 2 3; do for f in fp32 int8 trit; do python train.py $s $s $f & done; wait; done`
+On Linux, plain pip installs the CUDA build of torch 2.15.0, several GB; that is what our machines ran. The CPU-only wheel (`--index-url https://download.pytorch.org/whl/cpu`) is much smaller, but we haven't checked that it gives bit-identical results.
 
-We got exactly this on 2026-12-09 (torch 2.15.0 CPU from PyPI, numpy 2.5.3, Python 3.13, x86 with AVX-512):
+With uv, `uv run reproduce.py` does the same in one step: it sets the thread pins and `RO_INIT` itself, from the locked `pyproject.toml`/`uv.lock`.
+
+`RO_INIT=1` loads the seed's starting weights from `inits/`, because torch's CPU random numbers can differ between processors. If `inits/` is missing, `python make_inits.py` rebuilds it and checks every file against its hash. On our AMD EPYC machine `keys.py` printed:
 
 ```
 cells/fp32_s0_sp0: frequencies [1, 10, 45]  test acc 1.000  all-pairs acc 1.000
@@ -33,55 +50,31 @@ overlap cells/fp32_s0_sp0 vs cells/trit_s0_sp0: 0.20
 overlap cells/int8_s0_sp0 vs cells/trit_s0_sp0: 0.20
 ```
 
-Arguments are seed, data split, format. torch's CPU random numbers can differ between processors, so another machine may start from a different init and land on different sets. What should hold anywhere is that int8 matches float32 and ternary doesn't. *Bound: we checked one seed on one machine.*
+**Compare with your own twin, not with our sets.** If you diff your `log.json` against `receipts/logs.json`, expect rows to differ on another processor family: on an Intel rerun of seed 0, 6 of 25 float32 rows and 9 of 25 int8 rows had a different set mid-training from our AMD receipt, while the final sets, the block above, matched exactly. Two machines with the same AMD processor gave bit-identical runs. Machines from different processor families (our Intel and AMD ones) drift apart in the low bits from step 2, and rerunning seeds 0-3 on a machine unlike the original changed 3 of 12 sets by one frequency each. What should hold anywhere is that your int8 network mostly matches your float32 network, and your ternary network mostly doesn't.
 
----
+## Every format (seeds 0-7)
 
-## Terms
+![Every set, every seed](figs/fig2_sets_by_seed.png)
 
-- **Frequency set.** Transformers that generalize on addition mod p have been found to solve it with a few Fourier frequencies: they represent a and b as rotations at frequencies k and combine them (Nanda et al. 2023, "Progress measures for grokking via mechanistic interpretability", arXiv 2301.05217; Zhong et al. 2023, "The Clock and the Pizza", arXiv 2306.17844, found a second way of combining the same frequencies). Networks that only memorize the training pairs don't, which is why we compare only networks that learned (below). Which k's a network uses varies from run to run. `common.py` (`carve`) reads them off the outputs: take the logits on all 97 × 97 inputs, centre each row, average the entries that share the same value of (a + b − c) mod 97 for candidate answer c, Fourier-transform that 97-long average, and keep every frequency whose amplitude is at least 5% of the largest.
-- **Learned.** The network gets at least 95% of all 9409 pairs right ("all-pairs acc"). We only compare sets from learned networks.
-- **Quantized training.** Each weight matrix is split into blocks of 32 values, and each block is rounded to the format on every forward pass; gradients pass through the rounding unchanged (a straight-through estimator). Embeddings and unembeddings are quantized too; biases and activations stay float32.
-- **Scales.** *absmax*: the block's largest |w| maps to the top level, so nothing is cut off. *mean|w|*: the top level sits at the block's mean |w|, so larger weights are clipped to it. Our ternary uses mean|w|, as BitNet b1.58 does, but per block of 32 and on weights only.
+*One row per seed. A blue ring around a black square: int8 kept float32's frequency. Orange diamonds, just below, are ternary's set and mostly sit elsewhere.*
 
-## Every format we tried
+![Every format and control](figs/fig3_format_ladder.png)
 
-Seeds 0 to 3, split = seed, 12,000 steps, quantized from step 0. Code name is the third argument to `train.py`.
+*Further right = more of float32's set kept. Hatched = clipped at the block's mean |w|; grey = float32 controls.*
 
-| format | code name | levels | scale | learned | overlap with float32 | overlap with ternary |
-|---|---|---|---|---|---|---|
-| int8 | `int8` | 255 | absmax | 4/4 | .94 | .20 |
-| MX-FP4 (OCP) | `mxfp4` | 15 (4-bit float) | shared power-of-2 (the largest values can clip) | 4/4 | .56 | .21 |
-| int4 | `int4` | 15 | absmax | 4/4 | .60 | .18 |
-| ternary, absmax | `trit_amax` | 3 | absmax | 4/4 | .31 | .07 |
-| 1-bit | `bin` | 2 | sign × mean\|w\| | 4/4 | .25 | .28 |
-| ternary | `trit` | 3 | mean\|w\| (clips) | 4/4 | .20 | – |
-| int8, clipped | `int8_mean` | 255 | mean\|w\| (clips) | **0/4** | not comparable | not comparable |
+Coarser formats keep less of float32's set: int8 .86, int4 .62, MX-FP4 .61, ternary with absmax scaling (nothing clipped) .28, 1-bit .22, and ternary clipped at mean |w| .21 (the same format as the headline's .25, on these 8 seeds). Clipping matters too. Run long, so that both formats get the same training, int8 clipped at mean |w| (still 255 levels) keeps **.33** of float32's set and plain int8 keeps **.79**, each against a float32 twin at the same step, over 16 seeds.
 
-`int8_mean`: 3 of 4 networks never learned in 12,000 steps (test acc .02 to .11). Seed 2 nearly did (all-pairs .87, test .82) and landed exactly on that seed's ternary set, {4, 24, 37}. One network: suggestive, not evidence. `table.py` prints the row's means anyway (.26, .51).
+## More
 
-**Machines.** float32, int8, MX-FP4 and ternary (`trit`) ran on one machine. `int4`, `trit_amax`, `bin` and `int8_mean` ran on other machines, each loading its seed's init file (`RO_INIT`), and no float32 network was trained on those machines. Floating-point differences over 12,000 steps could move a set on their own, so those four rows compare across machines without a control. (Our own rerun of `int8_mean` seed 0 on a third machine gave all-pairs .382 against the original .374, with the same set {6, 10}.)
-
-## What we don't know
-
-- **Why.** Two readings fit. (a) Error size: the further a format sits from float32, the less of the float32 set survives (int8 .94, the 4-bit formats .56 to .60, the coarsest .20 to .31; MX-FP4 is the only 4-bit row with a same-machine float32 control). (b) Clipping at mean|w| pulls toward one particular set. The test that holds 255 levels fixed and changes only the clip (`int8_mean`) mostly didn't learn, and the cross-format rows lack a same-machine control, so neither reading is separated. The coarse formats also disagree with each other (ternary absmax vs ternary: .07), so there may be no single "ternary set", only the float32 set knocked loose. We don't claim either reading.
-- **Same algorithm?** We expect every network here uses the same kind of Fourier algorithm with different frequencies, as Li 2024 ("Mechanistic Interpretability of Binary and Ternary Transformers", arXiv 2405.17703) found binary and ternary networks learn algorithms similar to full precision. We didn't check that here.
-- **Threshold.** Sets use a 5% amplitude cutoff; we haven't checked how overlaps move at 2% or 10%. Each run saves its checkpoints (none ship here), so a rerun lets you. Among the 28 learned networks, frequency 45 appears in 13 sets and 4 and 46 in 10 each, where sets of this size drawn at random would put a given frequency in about 2.5 (networks sharing a seed aren't independent, though). We haven't checked whether that's the readout or the networks.
-- **Generality.** One toy task; one layer, 4 heads, width 128, MLP 512, no LayerNorm. Nothing here speaks to larger models or other tasks.
+- **[ARTICLE.md](ARTICLE.md)** tells the whole story in the order we found it, including the claims that failed and the bets we lost.
+- The frequency readout agrees with Nanda et al.'s embedding-based one: given the same number of frequencies, the embedding picks the same ones in 94 of 96 networks (`analysis/established_measures.py`).
 - **What would sink the claim:** more seeds where ternary keeps the float32 set about as often as int8 does.
-
-## What we got wrong
-
-Before the six-format run we wrote down six predictions with probabilities. Two failed: that ternary absmax would keep the float32 set (overlap at least .6; we gave it 30%, it got .31), and that 1-bit would land the ternary set (overlap at least .5; we gave it 35%, it got .28). One passed only on a technicality: that clipped int8 would move away from float32 (overlap at most .35; it got .26 but never learned). These predictions were committed to a private repository before the runs, so their timing can't be checked from outside.
-
-## Setup
-
-AdamW (lr 1e-3 after a 10-step warmup from 0, weight decay 1.0, betas .9/.98), full batch, 30% of the 9409 pairs for training, 12,000 steps, torch on CPU, one thread per network. The model predicts from the last ("=") position only. Sets and accuracies are measured on the quantized forward pass. One network took 25 to 29 minutes on one thread. Each run writes `cells/<format>_s<seed>_sp<split>/`: `log.json` (the set every 500 steps, so you can watch it get chosen) and a checkpoint every 1000 steps, about 13 MB per run.
 
 ## Files
 
-- `common.py`, `train.py`: the code at the commit that ran the last of these networks (hashes in `SHA256SUMS`); the earlier float32, int8 and ternary runs used the same file without the formats appended at its end. Comments use internal names: "twin" = this model, "carve" = the frequency readout, "cell" = one trained network, "phase 7" = the run with `int4`, `trit_amax`, `bin` and `int8_mean`. `footprints` and `quantize` belong to experiments not described here. `train.py`'s docstring lists only three formats; every name in the table works. `RO_INIT` loads a per-seed init file; the `int4`, `trit_amax`, `bin` and `int8_mean` runs used one because they ran on other machines. Those files are not included.
-- `keys.py`: prints each network's final set and every pairwise overlap, and flags networks that didn't learn.
-- `table.py` and `receipts/sets.json`: the final set of all 32 networks behind the tables (extracted from the original score files, whose hashes it lists; `grid` = format, `keys` = frequencies), and the script that rebuilds every number above.
+- `common.py`: the model, the frequency readout (`carve`) and the quantizers. `train.py`: one network. `keys.py`: print sets and overlaps.
+- `noise.py`, `train_a3.py`: the matched-noise control (train.py plus two noise formats).
+- `inits/`: the starting weights for seeds 0-15. `python make_inits.py` regenerates them and checks each against a stored hash; on some processors torch draws them differently, and the script says so. `receipts/`: every network's final set with each frequency's relative amplitude (`more_n.json`, controls in `controls.json`), its set every 500 steps (`logs.json`), the 4-seed sets (`sets_n4.json`), and the preregistration (`PREREG.md`, with its versions, hashes and a glossary of the lab names in it in `PREREG_VERSIONS.md`). `table.py` rebuilds the tables.
+- `analysis/`: scoring, cutoff checks, a readout test on synthetic data, figures, and the established-measures check. Most of these read checkpoints, which aren't shipped (about 1.5 GB). A rerun writes them under `cells/`, laid out as `<machine>/cells/<format>_s<seed>_sp<split>/`.
 
-License: MIT (see `LICENSE`).
+Setup: AdamW (lr 1e-3 after a 10-step warmup, weight decay 1.0, betas .9/.98), full batch on a random 30 % of the 9,409 pairs, 12,000 steps, CPU, float32 activations. Weights are rounded to the format in blocks of 32 on every forward pass, with a straight-through gradient.
