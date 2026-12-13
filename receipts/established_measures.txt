@@ -1,0 +1,30 @@
+Established measures on every 1000-step checkpoint of the main run (96 networks, 1632 checkpoints).
+Nanda et al. 2023 (2301.05217): embedding keys = top-n frequencies by |Fourier norm of W_E| (n = carved set size);
+  restricted loss = CE on test split of logits rebuilt from carved key frequencies only; excluded loss = CE on train split with them removed;
+  gini = Gini coefficient of W_E Fourier norms (48 freqs).
+
+FINAL CHECKPOINT, median [min] per format
+fmt            n  carve=emb  gini  restr_te  excl_tr
+bin             8   8/8       0.31  9e-07     8.4
+fp32           16  16/16      0.53  8e-08    22.0
+fp32@36k        8   8/8      0.54  1e-08    30.5
+int4            8   8/8       0.50  1e-08    16.8
+int8           16  16/16      0.53  6e-06    17.8
+int8_mean@36k   8   8/8       0.53  8e-05    21.6
+mxfp4           8   8/8       0.50  6e-07    13.1
+trit           16  16/16      0.40  7e-08    10.6
+trit_amax       8   6/8       0.30  4e-08    11.5
+
+EVENT STEPS, median over nets (checkpoints every 1000 steps)
+fmt            gate95  carve=emb_from  set_settled  gini>=half_final
+bin              4000            1500         4500              3000
+fp32             7500            4500         7000              7000
+fp32@36k         7000            4500         7500              7000
+int4             6000            2000         4500              5500
+int8             8000            3500         8500              7000
+int8_mean@36k   22000            8500        20500             18500
+mxfp4            5000            3000         5500              5000
+trit             5000            1000         3000              4000
+trit_amax        2000            1000         2000              2000
+
+NOTE (review 2026-12-13): restr_te rebuilds logits from carve amplitudes/phases fit on all 9409 pairs, test split included, so it is not a held-out loss.

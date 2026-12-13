@@ -1,5 +1,5 @@
 {
- "note": "Final frequency set of every network in the README tables: seeds 0-3, split = seed, 12000 steps, same common.py/train.py. Extracted from the measuring runs' score files (sha256 below). float32, int8, mxfp4 and trit ran on one machine; int4, trit_amax, bin and int8_mean ran on other machines with each seed's init file loaded via RO_INIT (init files not included).",
+ "note": "Final frequency set of every network in the README tables: seeds 0-3, split = seed, 12000 steps, same common.py/train.py. Extracted from the measuring runs' score files (sha256 below). float32, int8, mxfp4 and trit ran on one machine; int4, trit_amax, bin and int8_mean ran on other machines with each seed's init file loaded via RO_INIT (those init files are inits/init_s0.pt to init_s3.pt in this repository).",
  "source_sha256": {
   "cells_final.json": "885dd51f79820cd256f4586c567c7f9c63d8084f17f4f6067c2e805d0637fff3",
   "axis.json": "dbfd24b5abee1ff267fbbe76f20f76763ee4efebe84002cae2d75811d4a4db43"

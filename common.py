@@ -1,5 +1,5 @@
-"""Rule oracles (toy half): twin modadd net, carve, block quantizers, rule-Fisher footprints.
-Twin net = expert-system/code/train.py (1 layer, 4 heads, d128, MLP512, no LN), parameterised by seed/split."""
+"""The model, the frequency readout (carve) and the block quantizers.
+Net: 1 layer, 4 heads, d128, MLP 512, no LayerNorm; it reads (a, b, =) and predicts a + b mod 97."""
 import math, torch, torch.nn as nn, torch.nn.functional as F, numpy as np
 
 P = 97
@@ -56,7 +56,7 @@ A_ = X_ALL[:, 0].numpy(); B_ = X_ALL[:, 1].numpy(); S_ = (A_ + B_) % P
 D_RES = (S_[:, None] - np.arange(P)[None, :]) % P       # residue a+b-c
 
 
-# ---------------- carve (same recipe as flight-cook cell.py / expert-system extract.py)
+# ---------------- carve: read the frequency set from the logits
 def carve(lo, rel=0.05):
     lo = np.asarray(lo, np.float64)
     L = lo - lo.mean(1, keepdims=True)
@@ -145,52 +145,7 @@ def quantize(params, fmt_of_block):
     return out, zeroed
 
 
-# ---------------- footprints: per-weight sensitivities, all returned in block layout (name -> (nblk, 32))
-def rule_scores_fn(net, keys, phis):
-    """s_k(x) = projection of centered logits on cos(w_k(a+b-c)+phi_k): the rule's amplitude at input x."""
-    c = torch.arange(P, dtype=torch.float64)
-    bases = []
-    for k, ph in zip(keys, phis):
-        bases.append(torch.cos(2 * math.pi * k * (torch.tensor(S_[:, None], dtype=torch.float64) - c) / P + ph) * 2 / P)
-    return torch.stack(bases, 0).float()          # (K, N, P)
-
-
-def footprints(net, keys, phis, n_in=2048, seed=0):
-    from torch.func import functional_call, vmap, grad
-    g = torch.Generator().manual_seed(seed)
-    idx = torch.randperm(P * P, generator=g)[:n_in]
-    base = rule_scores_fn(net, keys, phis)[:, idx]          # (K, n, P)
-    params = {k: v.detach() for k, v in net.named_parameters()}
-
-    def s_k(p, x, bk):
-        lo = net(x[None], p)[0]
-        lo = lo - lo.mean()
-        return (lo * bk).sum()
-
-    def outfish(p, x, c):
-        lo = net(x[None], p)[0]
-        return (F.log_softmax(lo, -1) * c).sum()
-
-    K = len(keys)
-    acc = {k: [torch.zeros_like(v) for _ in range(K)] for k, v in params.items()}
-    accF = {k: torch.zeros_like(v) for k, v in params.items()}
-    xs = X_ALL[idx]
-    with torch.no_grad():
-        probs = net(xs).softmax(-1)
-    cs = F.one_hot(torch.multinomial(probs, 1, generator=g)[:, 0], P).float()
-    for i in range(0, n_in, 256):
-        xb = xs[i:i + 256]
-        for r in range(K):
-            gr = vmap(grad(s_k), in_dims=(None, 0, 0))(params, xb, base[r, i:i + 256])
-            for n in params: acc[n][r] += (gr[n] ** 2).sum(0)
-        gf = vmap(grad(outfish), in_dims=(None, 0, 0))(params, xb, cs[i:i + 256])
-        for n in params: accF[n] += (gf[n] ** 2).sum(0)
-    rule = {n: torch.stack([to_blocks(n, acc[n][r] / n_in)[0] for r in range(K)], 0) for n in QUANT}   # (K, nblk, 32)
-    fish = {n: to_blocks(n, accF[n] / n_in)[0] for n in QUANT}
-    return rule, fish
-
-
-# ---------------- phase 7 (axis test: level count vs clipping vs scale rule). Appended 2026-12-09, after phases 1-6 code was frozen.
+# ---------------- more formats (the axis test: level count vs clipping)
 def q_int8_mean(b):          # 255 levels, but clipped at the block's mean |w| (the clip point of q_trit's top level)
     s = b.abs().mean(1, keepdim=True).clamp_min(1e-12) / 127
     return (b / s).round().clamp(-127, 127) * s

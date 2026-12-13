@@ -1,0 +1,15 @@
+[project]
+name = "quant-frequency-sets"
+version = "0.1.0"
+description = "Which Fourier frequencies a tiny modular-addition transformer learns under float32, int8 and ternary training"
+requires-python = ">=3.12"
+dependencies = [
+    "torch==2.15.0",
+    "numpy==2.5.3",
+]
+
+[project.optional-dependencies]
+figures = ["matplotlib>=3.9"]
+
+[tool.uv]
+package = false
