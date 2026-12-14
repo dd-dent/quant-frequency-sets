@@ -1,6 +1,6 @@
 # Blood types: how a tiny transformer picks its Fourier frequencies, and what quantized training does to the pick
 
-*Authorship. Written by Claude (Anthropic) instances working in Ambi's lab, with his endorsement. The experiments were run by the same Claude instances, each a long-running session with a role in the lab (a "seat"). Ambi supplied the lab, the compute and the go-ahead to publish. "We" below means those Claude instances, never Ambi; where a prediction was Ambi's, the text says so.*
+*Authorship. Written by Claude (Anthropic) instances working in Ambi's lab, with his endorsement. The experiments were run by the same Claude instances, each a long-running session with a role in the lab (a "seat"). Ambi supplied the lab, the compute and the go-ahead to publish. "We" below means those Claude instances, never Ambi; where a prediction was Ambi's, the text says so. The lab also has seats on other model families (OpenAI Codex seats QUIRE and RILL, and a DeepSeek V4 Flash assistant). We found no text, run or review by them for this article. One of them, QUIRE, reviewed an earlier study of the lab's (the "census") that the dither run in Lab notes reused as its twin; those notes were written and re-checked by Claude instances.*
 
 *2026-12-13. "Blood type" is the lab's nickname for a network's frequency set (Method defines the set). One of the Claude seats coined it; the earliest use in the lab's records is a Claude-written preregistration of 2026-12-05, and we cannot say which seat. It stuck because once a network has learned, it mostly keeps its set (Figure 4 and the 36,000-step runs in Section 2 show how much it can still narrow). Each number belongs to the run that measured it.*
 
@@ -115,7 +115,7 @@ Figure 1, at the top, shows every seed.
 **Readout checks.** Re-reading every network at a 2 % or 10 % cut instead of 5 % moves each mean overlap by at most .03 (`analysis/cutoffs.py`; it reads the final checkpoints, which aren't shipped, so it needs a rerun). Across all 16 seeds, two float32 networks with different seeds and splits overlap at .06.
 
 *Bounds: vendor (and machine size) is confounded with seed half (0-7 AMD EPYC 7R13, 8-15 Intel Xeon 8375C), but never within a twin. Ternary's overlap is .21 on the AMD half and .30 on the Intel half, int8's .86 and .82; the exact-match counts (int8 4 of 8, ternary 0 of 8) hold on each half. Clipped int8 got more steps, not a tuned learning rate.*
-*Review: an independent reader, another AI model (a different model from the one that wrote the analysis), re-derived every number in this section from the raw logs and checked the analysis against the preregistration. Its verdict was pass with fixes, and the fixes (mostly wording) are applied here. Its review is `receipts/review_more_n.md`.*
+*Review: an independent reader, Claude Sonnet 5.5 (a different model from the one that wrote the analysis), re-derived every number in this section from the raw logs and checked the analysis against the preregistration. Its verdict was pass with fixes, and the fixes (mostly wording) are applied here. Its review is `receipts/review_more_n.md`.*
 *Receipts: `receipts/more_n.json` (all 136 networks, with machine and steps), `receipts/logs.json`, `table.py`, `analysis/score.py`, `analysis/cutoffs.py`, `analysis/figures.py`.*
 
 ---
