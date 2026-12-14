@@ -20,5 +20,7 @@ The commit times come from a private repository, so you can't check them from ou
 - A **box** or **job** is one rented cloud machine (Hugging Face Jobs). Jobs a0-a7, c0, d0, e8-e14 and g0-g12 ran on AMD EPYC 7R13; b8-b15 ran on Intel Xeon 8375C.
 - **hfjobs-kit/...** is the private storage path the machines loaded the code from. That code is this repository's `common.py`, `train.py`, `keys.py`, `noise.py`, `train_a3.py` and `inits/`.
 - **"trip N" / "item N"** is item N of the editor's review notes.
+- **`analysis/rule_oracles_2026-12-08/`**, **`KIT_SHA256SUMS`**, **`a3kit/`**, **RESULTS** and **tritiary 05fa963** are files and commits in the lab's private repositories and aren't shipped. The code they name is this repository's `common.py`, `train.py`, `noise.py` and `train_a3.py`, and `make_inits.py` checks the inits against their hashes.
+- **`REVIEW_PR26.md`** is the independent review that ships, lightly edited, as `receipts/review_more_n.md` (its finding 2 is the clipping-versus-run-length point).
 - **`sets.json`** is the scorer's output. Here it ships as `receipts/more_n.json`.
 - The `{state:...}` and `[context:...]` lines are the lab's own notation for the register a note is written in. You can skip them.
