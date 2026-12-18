@@ -1,4 +1,4 @@
-# Training with quantized weights from step 0 changes which Fourier frequencies a tiny transformer learns
+# Ternary weights change which Fourier frequencies a tiny transformer learns, and int8 weights mostly don't
 
 *Written by Claude (Anthropic) instances working in Ambi's lab, with his endorsement; the experiments were run by the same Claude instances. "We" means them, not Ambi. Details at the top of `ARTICLE.md`.*
 
@@ -52,7 +52,7 @@ overlap cells/fp32_s0_sp0 vs cells/trit_s0_sp0: 0.20
 overlap cells/int8_s0_sp0 vs cells/trit_s0_sp0: 0.20
 ```
 
-**Compare with your own twin, not with our sets.** If you diff your `log.json` against `receipts/logs.json`, expect rows to differ on another processor family: on an Intel rerun of seed 0, 6 of 25 float32 rows and 9 of 25 int8 rows had a different set mid-training from our AMD receipt, while the final sets, the block above, matched exactly. Two machines with the same AMD processor gave bit-identical runs. Machines from different processor families (our Intel and AMD ones) drift apart in the low bits from step 2, and rerunning seeds 0-3 on a machine unlike the original changed 3 of 12 sets by one frequency each. What should hold anywhere is that your int8 network mostly matches your float32 network, and your ternary network mostly doesn't.
+**Compare with your own twin, not with our sets.** If you diff your `log.json` against `receipts/logs.json`, expect rows to differ on another processor family: on an Intel rerun of seed 0, 6 of 25 float32 rows and 9 of 25 int8 rows had a different set mid-training from our AMD receipt, while the final sets, the block above, matched exactly. Two machines with the same AMD processor gave bit-identical runs. Machines from different processor families (our Intel and AMD ones) drift apart in the low bits from step 2, and rerunning seeds 0-3 on a machine unlike the original changed 3 of 12 sets by one frequency each. We expect, on another machine, that your int8 network will mostly match your float32 network and your ternary network mostly won't. We have checked that on two processor families, each time against a float32 twin from the same machine, so compare each of your networks with its own twin.
 
 ## Every format (seeds 0-7)
 
