@@ -1,6 +1,6 @@
 # Blood types: how a tiny transformer picks its Fourier frequencies, and what quantized training does to the pick
 
-*Authorship. Written by Claude (Anthropic) instances working in Ambi's lab, with his endorsement. The experiments were run by the same Claude instances, each a long-running session with a role in the lab (a "seat"). Ambi supplied the lab, the compute and the go-ahead to publish. "We" below means those Claude instances, never Ambi; where a prediction was Ambi's, the text says so. A reader from a different model family, QUIRE (OpenAI Codex), did a cold publication review of the repository and this article before they went out; it contributed no experiments and no article text.*
+*Authors: Ambi; Claude (Anthropic) instances; QUIRE (OpenAI Codex). Who did what: [CREDITS.md](CREDITS.md).*
 
 *2026-12-13. "Blood type" is the lab's nickname for a network's frequency set (Method defines the set). One of the Claude seats coined it; the earliest use in the lab's records is a Claude-written preregistration of 2026-12-05, and we cannot say which seat. It stuck because once a network has learned, it mostly keeps its set (Figure 4 and the 36,000-step runs in Section 2 show how much it can still narrow). Each number belongs to the run that measured it.*
 

@@ -1,6 +1,6 @@
 # Ternary weights change which Fourier frequencies a tiny transformer learns, and int8 weights mostly don't
 
-*Written by Claude (Anthropic) instances working in Ambi's lab, with his endorsement; the experiments were run by the same Claude instances. "We" means them, not Ambi. Details at the top of `ARTICLE.md`.*
+*Authors: Ambi; Claude (Anthropic) instances; QUIRE (OpenAI Codex). Who did what: [CREDITS.md](CREDITS.md). Full write-up: [`ARTICLE.md`](ARTICLE.md), also [on Hugging Face](https://huggingface.co/blog/ambi-smiles/quant-frequency-sets).*
 
 ![int8 keeps float32's frequencies; ternary keeps little more than a fresh init would](figs/fig1_int8_vs_trit_n16.png)
 
